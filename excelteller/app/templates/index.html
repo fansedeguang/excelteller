@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表格文件处理工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background: #f8f9ff;
+            border-color: #764ba2;
+        }
+        
+        .upload-area.dragover {
+            background: #e8f4ff;
+            border-color: #4CAF50;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            transform: scale(1.2);
+        }
+        
+        .file-list {
+            margin-top: 20px;
+        }
+        
+        .file-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .batch-item {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .chat-area {
+            height: 300px;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+        }
+        
+        .tab-button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .user-info {
+            background: #fff3cd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            padding: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .file-actions .btn {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .batch-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        
+        .batch-actions .btn {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .feature-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        
+        .smart-merge-info {
+            background: #e8f5e8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 智能表格处理工具</h1>
+            <p>上传、整合、分析您的表格数据 - 支持多表格联合分析</p>
+        </div>
+
+        <div class="user-info" id="userInfo">
+            <p>🔐 用户ID: <span id="userIdDisplay">加载中...</span></p>
+            <p><small>此ID用于在浏览器关闭后恢复您的文件。请勿清除浏览器数据。</small></p>
+        </div>
+
+        <div class="card">
+            <div class="tab-buttons">
+                <button class="tab-button active" onclick="switchTab('single')">单表格处理</button>
+                <button class="tab-button" onclick="switchTab('multi')">多表格上传</button>
+            </div>
+
+            <!-- 单表格处理标签页 -->
+            <div id="single-tab" class="tab-content active">
+                <h2>1. 上传表格文件</h2>
+                <div class="upload-area" id="uploadArea">
+                    <p>📁 点击或拖拽 CSV/Excel 文件到这里</p>
+                    <p class="small">支持格式: CSV, XLS, XLSX, XLSM</p>
+                    <input type="file" id="fileInput" multiple accept=".csv,.xls,.xlsx,.xlsm" style="display: none;">
+                </div>
+                
+                <div id="selectedFiles" class="file-list"></div>
+                
+                <div class="form-group">
+                    <label for="operation">选择操作：</label>
+                    <select id="operation">
+                        <option value="merge">按列合并表格</option>
+                        <option value="concat">垂直拼接表格</option>
+                        <option value="single">单个文件处理</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="mergeKeyGroup">
+                    <label for="mergeKey">合并列名（确保所有文件都有此列）：</label>
+                    <input type="text" id="mergeKey" placeholder="例如: ID, 姓名, 日期等">
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="useSmartMerge">
+                        <label for="useSmartMerge" style="display: inline; margin-bottom: 0;">
+                            启用智能列匹配 <span class="feature-badge">NEW</span>
+                        </label>
+                    </div>
+                    
+                    <div class="smart-merge-info" id="smartMergeInfo" style="display: none;">
+                        <p><strong>🤖 智能列匹配已启用</strong></p>
+                        <p style="margin-bottom: 0; font-size: 14px;">
+                            • 自动识别相似列名（支持中文）<br>
+                            • 无需手动指定精确列名<br>
+                            • 处理不同列名的相似数据
+                        </p>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="processFiles('single')">开始处理</button>
+            </div>
+
+            <!-- 多表格上传标签页 -->
+            <div id="multi-tab" class="tab-content">
+                <h2>1. 多表格上传</h2>
+                <div class="upload-area" id="multiUploadArea">
+                    <p>📁📁 点击或拖拽多个 CSV/Excel 文件到这里</p>
+                    <p class="small">支持格式: CSV, XLS, XLSX, XLSM - 所有文件将单独保存并可用于联合分析</p>
+                    <input type="file" id="multiFileInput" multiple accept=".csv,.xls,.xlsx,.xlsm" style="display: none;">
+                </div>
+                
+                <div id="multiSelectedFiles" class="file-list"></div>
+                
+                <button class="btn btn-success" onclick="processFiles('multi')">📚 上传多表格到数据库</button>
+            </div>
+        </div>
+
+        <div class="card hidden" id="resultSection">
+            <h2>2. 处理结果</h2>
+            <div id="fileInfo"></div>
+            <button class="btn" onclick="downloadFile()">📥 下载处理后的文件</button>
+            <button class="btn btn-secondary" onclick="showQuerySection()">🤖 询问数据</button>
+        </div>
+
+        <div class="card hidden" id="multiResultSection">
+            <h2>2. 多表格上传结果</h2>
+            <div id="multiFileInfo"></div>
+            <button class="btn btn-success" onclick="downloadBatchFiles()">📦 下载所有文件（ZIP）</button>
+            <button class="btn btn-info" onclick="showMultiQuerySection()">🤖 多表格联合分析</button>
+        </div>
+
+        <div class="card hidden" id="querySection">
+            <h2>3. 单表格查询分析</h2>
+            <div class="chat-area" id="chatArea"></div>
+            <div class="form-group">
+                <input type="text" id="queryInput" placeholder="输入您的问题，例如：表格有多少行？显示前5行数据..." onkeypress="handleKeyPress(event)">
+            </div>
+            <button class="btn" onclick="sendQuery()">发送查询</button>
+        </div>
+
+        <div class="card hidden" id="multiQuerySection">
+            <h2>3. 多表格联合分析</h2>
+            <div class="chat-area" id="multiChatArea"></div>
+            <div class="form-group">
+                <input type="text" id="multiQueryInput" placeholder="输入您的问题，例如：总共有多少个表格？显示所有表格信息？查找共同列..." onkeypress="handleMultiKeyPress(event)">
+            </div>
+            <button class="btn btn-info" onclick="sendMultiQuery()">发送多表格查询</button>
+        </div>
+
+        <div class="card">
+            <h2>📁 文件管理</h2>
+            <p>您可以在这里查看和管理所有已上传的文件</p>
+            
+            <!-- 单个文件列表 -->
+            <div id="fileList">
+                <div class="loading">加载中...</div>
+            </div>
+            
+            <!-- 批次文件列表 -->
+            <div id="batchList">
+                <div class="loading">加载中...</div>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-info" onclick="loadFileList()">🔄 刷新文件列表</button>
+                <button class="btn btn-danger" onclick="cleanupFiles()">🗑️ 清理所有文件并退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFileId = null;
+        let currentBatchId = null;
+        let userId = null;
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectedFilesDiv = document.getElementById('selectedFiles');
+        const mergeKeyGroup = document.getElementById('mergeKeyGroup');
+        const operationSelect = document.getElementById('operation');
+        const resultSection = document.getElementById('resultSection');
+        const multiResultSection = document.getElementById('multiResultSection');
+        const querySection = document.getElementById('querySection');
+        const multiQuerySection = document.getElementById('multiQuerySection');
+        const fileInfoDiv = document.getElementById('fileInfo');
+        const multiFileInfoDiv = document.getElementById('multiFileInfo');
+        const chatArea = document.getElementById('chatArea');
+        const multiChatArea = document.getElementById('multiChatArea');
+        const queryInput = document.getElementById('queryInput');
+        const multiQueryInput = document.getElementById('multiQueryInput');
+        const fileListDiv = document.getElementById('fileList');
+        const batchListDiv = document.getElementById('batchList');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const useSmartMergeCheckbox = document.getElementById('useSmartMerge');
+        const smartMergeInfo = document.getElementById('smartMergeInfo');
+
+        // 多表格上传元素
+        const multiUploadArea = document.getElementById('multiUploadArea');
+        const multiFileInput = document.getElementById('multiFileInput');
+        const multiSelectedFilesDiv = document.getElementById('multiSelectedFiles');
+
+        // 初始化 - 首先获取用户ID
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initializeUser();
+            loadFileList();
+            setupSmartMergeToggle();
+        });
+
+        // 设置智能合并切换
+        function setupSmartMergeToggle() {
+            useSmartMergeCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    smartMergeInfo.style.display = 'block';
+                    // 清空合并列名输入框，因为将使用智能匹配
+                    document.getElementById('mergeKey').value = '';
+                } else {
+                    smartMergeInfo.style.display = 'none';
+                }
+            });
+        }
+
+        // 初始化用户系统 - 修复版本
+        async function initializeUser() {
+            // 从localStorage获取用户ID
+            userId = localStorage.getItem('table_tool_user_id');
+            
+            if (!userId) {
+                // 如果没有用户ID，从服务器获取新的
+                try {
+                    const response = await fetch('/user_id');
+                    const data = await response.json();
+                    userId = data.user_id;
+                    localStorage.setItem('table_tool_user_id', userId);
+                    console.log('从服务器获取新用户ID:', userId);
+                } catch (error) {
+                    console.error('获取用户ID失败:', error);
+                    // 生成一个临时的用户ID
+                    userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('table_tool_user_id', userId);
+                    console.log('生成临时用户ID:', userId);
+                }
+            } else {
+                console.log('从localStorage恢复用户ID:', userId);
+            }
+            
+            // 显示用户ID
+            userIdDisplay.textContent = userId;
+        }
+
+        // 添加用户ID到请求头
+        function getHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'X-User-ID': userId
+            };
+        }
+
+        // 操作类型变化
+        operationSelect.addEventListener('change', function() {
+            mergeKeyGroup.style.display = this.value === 'merge' ? 'block' : 'none';
+        });
+
+        // 单表格上传区域事件
+        uploadArea.addEventListener('click', () => fileInput.click());
+        setupDragAndDrop(uploadArea, fileInput);
+
+        // 多表格上传区域事件
+        multiUploadArea.addEventListener('click', () => multiFileInput.click());
+        setupDragAndDrop(multiUploadArea, multiFileInput);
+
+        // 文件选择变化
+        fileInput.addEventListener('change', () => updateSelectedFiles(fileInput, selectedFilesDiv));
+        multiFileInput.addEventListener('change', () => updateSelectedFiles(multiFileInput, multiSelectedFilesDiv));
+
+        function setupDragAndDrop(uploadArea, fileInput) {
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                fileInput.files = e.dataTransfer.files;
+                if (fileInput === multiFileInput) {
+                    updateSelectedFiles(multiFileInput, multiSelectedFilesDiv);
+                } else {
+                    updateSelectedFiles(fileInput, selectedFilesDiv);
+                }
+            });
+        }
+
+        function updateSelectedFiles(inputElement, displayDiv) {
+            displayDiv.innerHTML = '';
+            if (inputElement.files.length > 0) {
+                const fileList = document.createElement('div');
+                fileList.innerHTML = '<h4>已选择的文件:</h4>';
+                
+                Array.from(inputElement.files).forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+                    fileList.appendChild(fileItem);
+                });
+                
+                displayDiv.appendChild(fileList);
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            event.target.classList.add('active');
+            
+            resultSection.classList.add('hidden');
+            multiResultSection.classList.add('hidden');
+            querySection.classList.add('hidden');
+            multiQuerySection.classList.add('hidden');
+        }
+
+        async function processFiles(mode) {
+            const isMulti = mode === 'multi';
+            const inputElement = isMulti ? multiFileInput : fileInput;
+            
+            if (!inputElement.files.length) {
+                alert('请先选择文件');
+                return;
+            }
+
+            const formData = new FormData();
+            Array.from(inputElement.files).forEach(file => {
+                formData.append('files[]', file);
+            });
+            
+            // 添加用户ID到表单数据
+            formData.append('user_id', userId);
+            
+            if (isMulti) {
+                formData.append('operation', 'multi_upload');
+            } else {
+                formData.append('operation', operationSelect.value);
+                if (operationSelect.value === 'merge') {
+                    formData.append('merge_key', document.getElementById('mergeKey').value);
+                    // 添加智能合并选项
+                    const useSmartMerge = document.getElementById('useSmartMerge').checked;
+                    formData.append('use_smart_merge', useSmartMerge);
+                }
+            }
+
+            try {
+                showLoading('正在处理文件...');
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    console.log('上传成功，返回的用户ID:', result.user_id);
+                    
+                    if (isMulti) {
+                        currentBatchId = result.batch_id;
+                        displayMultiFileInfo(result.files);
+                        multiResultSection.classList.remove('hidden');
+                    } else {
+                        const fileInfo = Array.isArray(result.files) && result.files.length > 0
+                            ? result.files[0]
+                            : result;
+                        currentFileId = fileInfo.file_id || fileInfo.id || null;
+                        displayFileInfo({
+                            rows: fileInfo.rows || 0,
+                            columns: fileInfo.columns || 0,
+                            column_names: fileInfo.column_names || [],
+                            operation: fileInfo.operation || operationSelect.value,
+                            display_name: fileInfo.display_name || fileInfo.original_names[0]
+                        });
+                        resultSection.classList.remove('hidden');
+                    }
+                    loadFileList();
+                } else {
+                    alert('错误: ' + (result.error || JSON.stringify(result)));
+                }
+            } catch (error) {
+                alert('处理文件时出错: ' + error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayFileInfo(info) {
+            fileInfoDiv.innerHTML = `
+                <div class="file-item">
+                    <h4>处理完成！</h4>
+                    <p>📊 数据维度: ${info.rows} 行 × ${info.columns} 列</p>
+                    <p>🛠️ 操作类型: ${info.operation}</p>
+                    <p>📝 列名: ${info.column_names.join(', ')}</p>
+                    ${info.display_name ? `<p>📄 文件名: ${info.display_name}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function displayMultiFileInfo(files, batchId = null) {
+            let html = '';
+            if (batchId) {
+                html = `<div class="batch-item">
+                    <h4>📚 已加载多表格批次</h4>
+                    <p>批次ID: ${batchId} | 文件数量: ${files.length}</p>
+                </div>`;
+            } else {
+                html = `<div class="batch-item">
+                    <h4>📚 多表格上传完成！</h4>
+                    <p>成功上传 ${files.length} 个表格到数据库</p>
+                    <p>批次ID: ${currentBatchId}</p>
+                </div>`;
+            }
+            
+            files.forEach(file => {
+                html += `
+                <div class="file-item">
+                    <h5>${file.display_name || file.original_names[0]}</h5>
+                    <p>📊 ${file.rows} 行 × ${file.columns} 列</p>
+                    <p>📝 列名: ${file.column_names.join(', ')}</p>
+                </div>`;
+            });
+            
+            multiFileInfoDiv.innerHTML = html;
+        }
+
+        async function downloadFile() {
+            if (!currentFileId) {
+                alert('没有可下载的文件');
+                return;
+            }
+            window.open(`/download/${currentFileId}?user_id=${encodeURIComponent(userId)}`, '_blank');
+        }
+
+        async function downloadBatchFiles() {
+            if (!currentBatchId) {
+                alert('没有可下载的批次文件');
+                return;
+            }
+            window.open(`/batch_download/${currentBatchId}?user_id=${encodeURIComponent(userId)}`, '_blank');
+        }
+
+        function showQuerySection() {
+            querySection.classList.remove('hidden');
+            addMessage('bot', '您好！我可以帮您分析表格数据。您可以问我关于数据的问题，比如："表格有多少行？"、"显示统计信息"等。', chatArea);
+        }
+
+        function showMultiQuerySection() {
+            multiQuerySection.classList.remove('hidden');
+            addMessage('bot', '您好！我可以帮您分析多个表格数据。您可以问我关于所有表格的问题，比如："总共有多少个表格？"、"显示所有表格信息"、"查找共同列"等。', multiChatArea);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendQuery();
+            }
+        }
+
+        function handleMultiKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMultiQuery();
+            }
+        }
+
+        async function sendQuery() {
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            if (!currentFileId) {
+                alert('请先处理一个文件');
+                return;
+            }
+
+            addMessage('user', query, chatArea);
+            queryInput.value = '';
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        file_id: currentFileId,
+                        query: query
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addMessage('bot', result.response, chatArea);
+                } else {
+                    addMessage('bot', '抱歉，查询时出现错误: ' + result.error, chatArea);
+                }
+            } catch (error) {
+                addMessage('bot', '网络错误: ' + error, chatArea);
+            }
+        }
+
+        async function sendMultiQuery() {
+            const query = multiQueryInput.value.trim();
+            if (!query) return;
+
+            if (!currentBatchId) {
+                alert('请先上传多表格文件');
+                return;
+            }
+
+            addMessage('user', query, multiChatArea);
+            multiQueryInput.value = '';
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        batch_id: currentBatchId,
+                        query: query
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addMessage('bot', result.response, multiChatArea);
+                } else {
+                    addMessage('bot', '抱歉，查询时出现错误: ' + result.error, multiChatArea);
+                }
+            } catch (error) {
+                addMessage('bot', '网络错误: ' + error, multiChatArea);
+            }
+        }
+
+        function addMessage(sender, text, chatAreaElement) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            chatAreaElement.appendChild(messageDiv);
+            chatAreaElement.scrollTop = chatAreaElement.scrollHeight;
+        }
+
+        async function cleanupFiles() {
+            if (confirm('确定要删除所有文件并退出吗？此操作不可恢复。')) {
+                try {
+                    const response = await fetch('/cleanup', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({
+                            user_id: userId
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    alert(result.message || result.error);
+                    
+                    // 重置界面
+                    currentFileId = null;
+                    currentBatchId = null;
+                    resultSection.classList.add('hidden');
+                    multiResultSection.classList.add('hidden');
+                    querySection.classList.add('hidden');
+                    multiQuerySection.classList.add('hidden');
+                    fileInput.value = '';
+                    multiFileInput.value = '';
+                    selectedFilesDiv.innerHTML = '';
+                    multiSelectedFilesDiv.innerHTML = '';
+                    chatArea.innerHTML = '';
+                    multiChatArea.innerHTML = '';
+                    loadFileList();
+                } catch (error) {
+                    alert('清理文件时出错: ' + error);
+                }
+            }
+        }
+
+        // 加载单个文件到分析界面
+        async function loadSingleFile(fileId) {
+            try {
+                showLoading('正在加载文件...');
+                const response = await fetch(`/load_file/${fileId}?user_id=${encodeURIComponent(userId)}`);
+                const fileInfo = await response.json();
+                
+                if (response.ok) {
+                    currentFileId = fileId;
+                    displayFileInfo(fileInfo);
+                    resultSection.classList.remove('hidden');
+                    querySection.classList.add('hidden');
+                    
+                    // 清空并初始化聊天区域
+                    chatArea.innerHTML = '';
+                    addMessage('bot', `已成功加载文件: ${fileInfo.display_name}`, chatArea);
+                    addMessage('bot', '您现在可以对这个文件进行查询分析了。', chatArea);
+                    
+                    alert(`✅ 已加载文件: ${fileInfo.display_name}`);
+                } else {
+                    alert('加载文件失败: ' + fileInfo.error);
+                }
+            } catch (error) {
+                alert('加载文件时出错: ' + error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // 加载批次文件到分析界面
+        async function loadBatch(batchId) {
+            try {
+                showLoading('正在加载批次文件...');
+                const response = await fetch(`/load_batch/${batchId}?user_id=${encodeURIComponent(userId)}`);
+                const batchInfo = await response.json();
+                
+                if (response.ok) {
+                    currentBatchId = batchId;
+                    displayMultiFileInfo(batchInfo.files, batchId);
+                    multiResultSection.classList.remove('hidden');
+                    multiQuerySection.classList.add('hidden');
+                    
+                    // 清空并初始化多表格聊天区域
+                    multiChatArea.innerHTML = '';
+                    addMessage('bot', `已成功加载批次，包含 ${batchInfo.file_count} 个文件`, multiChatArea);
+                    addMessage('bot', '您现在可以对这批文件进行联合分析了。', multiChatArea);
+                    
+                    alert(`✅ 已加载批次，包含 ${batchInfo.file_count} 个文件`);
+                } else {
+                    alert('加载批次失败: ' + batchInfo.error);
+                }
+            } catch (error) {
+                alert('加载批次时出错: ' + error);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // 从文件列表下载单个文件
+        async function downloadSingleFile(fileId) {
+            window.open(`/download/${fileId}?user_id=${encodeURIComponent(userId)}`, '_blank');
+        }
+
+        // 从文件列表下载批次文件
+        async function downloadBatchFilesFromList(batchId) {
+            window.open(`/batch_download/${batchId}?user_id=${encodeURIComponent(userId)}`, '_blank');
+        }
+
+        // 修改文件列表显示，添加加载按钮
+        async function loadFileList() {
+            try {
+                const response = await fetch('/files?user_id=' + encodeURIComponent(userId));
+                const data = await response.json();
+                
+                if (data.error) {
+                    fileListDiv.innerHTML = `<p class="error">错误: ${data.error}</p>`;
+                    batchListDiv.innerHTML = '';
+                    return;
+                }
+                
+                // 显示单个文件
+                if (data.files && data.files.length > 0) {
+                    let singleFilesHtml = '<h4>📄 您的单个文件:</h4>';
+                    data.files.forEach(file => {
+                        if (!file.batch_id) {
+                            const fileDate = new Date(file.created_at).toLocaleString();
+                            singleFilesHtml += `
+                                <div class="file-item">
+                                    <div style="display: flex; justify-content: between; align-items: center;">
+                                        <div style="flex: 1;">
+                                            <strong>${file.display_name || file.original_names.join(', ')}</strong><br>
+                                            <small>操作: ${file.operation} | 上传时间: ${fileDate}</small><br>
+                                            <small>文件ID: ${file.id}</small>
+                                        </div>
+                                        <div class="file-actions">
+                                            <button class="btn btn-info" onclick="loadSingleFile('${file.id}')" title="加载文件进行分析">📂 加载</button>
+                                            <button class="btn" onclick="downloadSingleFile('${file.id}')" title="下载文件">📥 下载</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                    fileListDiv.innerHTML = singleFilesHtml;
+                } else {
+                    fileListDiv.innerHTML = '<p>暂无单个文件</p>';
+                }
+                
+                // 显示批次文件
+                if (data.batches && data.batches.length > 0) {
+                    let batchesHtml = '<h4>📚 您的多表格批次:</h4>';
+                    data.batches.forEach(batch => {
+                        const batchDate = new Date(batch.created_at).toLocaleString();
+                        let filesHtml = '';
+                        batch.files.forEach(file => {
+                            filesHtml += `
+                                <div style="margin: 5px 0; padding: 8px; background: white; border-radius: 4px; border-left: 3px solid #28a745;">
+                                    <strong>${file.display_name || file.original_names.join(', ')}</strong><br>
+                                    <small>${file.rows}行 × ${file.columns}列 | ${file.operation}</small>
+                                </div>
+                            `;
+                        });
+                        
+                        batchesHtml += `
+                            <div class="batch-item">
+                                <div style="display: flex; justify-content: between; align-items: start;">
+                                    <div style="flex: 1;">
+                                        <strong>批次 ID: ${batch.batch_id}</strong><br>
+                                        <small>文件数量: ${batch.files.length} | 上传时间: ${batchDate}</small>
+                                        ${filesHtml}
+                                    </div>
+                                    <div class="batch-actions">
+                                        <button class="btn btn-info" onclick="loadBatch('${batch.batch_id}')" title="加载批次进行分析">📚 加载批次</button>
+                                        <button class="btn btn-success" onclick="downloadBatchFilesFromList('${batch.batch_id}')" title="下载所有文件ZIP包">📦 下载ZIP</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    batchListDiv.innerHTML = batchesHtml;
+                } else {
+                    batchListDiv.innerHTML = '<p>暂无多表格批次</p>';
+                }
+                
+            } catch (error) {
+                console.error('加载文件列表时出错:', error);
+                fileListDiv.innerHTML = `<p class="error">加载文件列表时出错: ${error}</p>`;
+            }
+        }
+
+        function showLoading(message) {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.id = 'loading';
+            loadingDiv.innerHTML = `
+                <div class="spinner"></div>
+                <p>${message}</p>
+            `;
+            document.body.appendChild(loadingDiv);
+        }
+
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loading');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+
+        // 移除或注释掉 beforeunload 事件监听器，避免弹出警告
+        // window.addEventListener('beforeunload', function (e) {
+        //     if (currentFileId || currentBatchId) {
+        //         e.preventDefault();
+        //         e.returnValue = '您处理的文件将被保存。如需删除所有文件，请点击"清理所有文件"按钮。';
+        //     }
+        // });
+    </script>
+</body>
+</html>
